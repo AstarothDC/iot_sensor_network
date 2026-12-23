@@ -4,7 +4,7 @@ Mide con el sensor CWT una vez por hora, guarda en la microSD y duerme. Usa los 
 
 ## Esquemático
 
-`esquematico/nodo_suelo_easyeda.json` se abre en EasyEDA Standard con *Archivo > Abrir > EasyEDA...*. También hay PDF y PNG. `nodo_suelo_cableado` muestra lo mismo con los módulos dibujados y cada cable de pin a pin. Es un diagrama de conexión entre módulos: los símbolos no tienen huella para PCB.
+`esquematico/nodo_suelo_easyeda.json` se abre en EasyEDA Standard con *Archivo > Abrir > EasyEDA...*. También hay PDF y PNG. `nodo_suelo_cableado` muestra lo mismo con los módulos dibujados y cada cable de pin a pin. Es un diagrama de conexión entre módulos; la placa está en un archivo aparte (ver PCB).
 
 | GPIO | Va a |
 |---|---|
@@ -50,3 +50,23 @@ Cuatro 18650 de 3000 mAh reales en paralelo dan 12 Ah, unos 9,6 útiles.
    - 3 parpadeos lentos: sensor, SD y reloj bien.
    - Parpadeo rápido: algo falló, revisar antes de dejarlo.
 4. Al recogerlo, los datos están en `suelo_36.json`, una línea JSON por medición. Si la SD falló, lo que no se pudo guardar queda en `/pendientes.json` dentro del ESP32.
+
+## PCB (borrador, sin comparar con piezas reales)
+
+`pcb/nodo_suelo_pcb.json` se abre en EasyEDA Standard igual que el esquemático; el botón *3D* muestra la placa armada. Mide 100 × 100 mm, 2 capas. Pasa el DRC de EasyEDA con 0 errores y sus 26 redes son las del esquemático.
+
+**No mandarla a fabricar antes de medir las piezas.** Las huellas son de módulos comunes:
+
+| Pieza | Lo que supone la placa |
+|---|---|
+| ESP32 | DevKit V1 de 30 pines, filas a 25,4 mm entre centros, sobre conector hembra |
+| MT3608 | Módulo de 36 × 17 mm, pads a 30,6 × 6,6 mm |
+| MAX3485 | Módulo de 44 × 14 mm con 4 + 4 pines, filas a 40,6 mm. El azul común trae MAX485 de 5 V |
+| microSD | Módulo pequeño de 3,3 V con pines 3V3, CS, MOSI, CLK, MISO, GND. El de 24 × 42 mm con regulador tiene otro orden y no sirve |
+| DS3231 | Módulo ZS-042 con su conector acodado de 6 pines, queda de pie |
+| Q1 | PN2222A con patas E-B-C. El P2N2222A las trae al revés |
+| Relé, borneras, portafusible 5 × 20 | SRD-03VDC-SL-C, paso de 5,08 mm, portafusible con patas a 22 mm |
+
+SW1 es una bornera: ahí va el interruptor de la caja. Los cables de la batería y del sensor entran por los bordes.
+
+Huellas y modelos 3D basados en la biblioteca oficial 嘉立创EDA/EasyEDA ([lceda.cn](https://lceda.cn/), [easyeda.com](https://easyeda.com)) y en modelos aportados por sus usuarios.
