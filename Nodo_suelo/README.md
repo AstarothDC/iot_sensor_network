@@ -4,7 +4,7 @@ Mide con el sensor CWT una vez por hora, guarda en la microSD y duerme. Usa los 
 
 ## Esquemático
 
-`esquematico/nodo_suelo_easyeda.json` se abre en EasyEDA Standard con *Archivo > Abrir > EasyEDA...*. También hay PDF y PNG. Es un diagrama de conexión entre módulos: los símbolos no tienen huella para PCB.
+`esquematico/nodo_suelo_easyeda.json` se abre en EasyEDA Standard con *Archivo > Abrir > EasyEDA...*. También hay PDF y PNG. `nodo_suelo_cableado` muestra lo mismo con los módulos dibujados y cada cable de pin a pin. Es un diagrama de conexión entre módulos: los símbolos no tienen huella para PCB.
 
 | GPIO | Va a |
 |---|---|
