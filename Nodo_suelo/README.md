@@ -1,6 +1,6 @@
 # Nodo de suelo (sin Wi-Fi)
 
-Mide con el sensor CWT y el HD-38 una vez por hora, guarda en la microSD y duerme. Usa los pines de `Master_nodo_hijo/config.py`, sin el BME280. Los módulos van directo al ESP32, sin componentes sueltos.
+Mide con el sensor CWT una vez por hora, guarda en la microSD y duerme. Usa los pines de `Master_nodo_hijo/config.py`, sin el BME280 ni el HD-38. Los módulos van directo al ESP32, sin componentes sueltos.
 
 ## Conexiones
 
@@ -13,29 +13,26 @@ Mide con el sensor CWT y el HD-38 una vez por hora, guarda en la microSD y duerm
 | 4 | DE + RE del módulo RS485 |
 | 5, 18, 23, 19 | CS, SCK, MOSI, MISO de la microSD |
 | 33 | IN del módulo de relé (bajo = CWT encendido) |
-| 36 | AO del HD-38 |
-| 3V3 | VCC del reloj, microSD, RS485 y HD-38 |
-| VIN | +5 V de la batería, VCC y COM del relé |
+| 3V3 | VCC del reloj, microSD y RS485 |
+| VIN | OUT+ del LM2596 (5 V), junto con VCC del relé |
 
-El NO del relé alimenta el cable café (+) del CWT. Negro a GND, amarillo a A, azul a B; verificar los colores en la etiqueta del sensor. GPIO32 y GPIO25 quedan libres.
+La batería de 12 V va a la entrada del LM2596 y al COM del relé. El NO del relé alimenta el cable café (+) del CWT. Negro a GND, amarillo a A, azul a B; verificar los colores en la etiqueta del sensor. GPIO36, GPIO32 y GPIO25 quedan libres.
 
 ## A tener en cuenta
 
-- El CWT recibe 5 V y su mínimo suele ser 4,5 V. Si con la batería baja deja de responder, esa es la primera causa a revisar.
+- Ajustar el LM2596 a 5 V con multímetro **antes** de conectar el ESP32.
+- El CWT recibe los 12 V de la batería. Confirmar en su etiqueta que los acepta (lo habitual es 4,5 a 30 V).
 - El reloj HW-111 trae un DS1307, que por hoja de datos pide 5 V. Va a 3V3 como en el Holter; si no responde, cambiarlo por un DS3231.
 - El MAX485 y algunos módulos microSD con regulador también son de 5 V por hoja de datos. A 3V3 suelen funcionar, sin garantía.
 - No conectar el USB y la batería a la vez.
-- Algunos power banks se apagan solos cuando el nodo duerme, porque consume muy poco.
 
 ## Batería para 30 días (estimado, sin medir en el equipo)
 
-| Consumo a 5 V | Cálculo | Ah en 30 días |
-|---|---|---|
-| Midiendo | 210 mA × 72 s × 720 mediciones | 3 |
-| Dormido | 15 a 25 mA (módulos siempre encendidos, regulador y LED del DevKit) | 11 a 18 |
-| **Total** | | **14 a 21** |
+Midiendo cada hora, unos 10,4 Ah a 12 V (rango 6,6 a 16,3): 5,8 son del LM2596, 2,9 del ESP32 y los módulos dormidos, y 1,7 de las mediciones. Con batería de plomo conviene una de 21 Ah o más; con litio, 13 Ah o más.
 
-Son unos 22 a 33 Ah en celdas 18650 con elevador a 5 V. Casi todo se va dormido, así que conviene medir esa corriente antes de dejarlo: Ah necesarios = mA dormido × 0,72 + 3.
+Cambiar el LM2596 por un módulo de 12 a 5 V que gaste 0,1 mA o menos en reposo lo baja a unos 4,7 Ah.
+
+Para el valor real, medir la corriente de la batería con el nodo dormido: Ah al mes = mA dormido × 0,72 + 1,7.
 
 ## Puesta en marcha
 
@@ -58,6 +55,7 @@ Son unos 22 a 33 Ah en celdas 18650 con elevador a 5 V. Casi todo se va dormido,
 | microSD | 6 pines GND, VCC, MISO, MOSI, SCK, CS. El modelo 3D es de un módulo más pequeño, con otro orden de pines |
 | RS485 | 44 × 14 mm, 4 + 4 pines, filas a 40,6 mm |
 | Relé | VCC, GND, IN. El 3D solo muestra el relé; sus contactos van con tres cables a la bornera de la placa |
-| HD-38, CWT y batería | Borneras de 5,08 mm |
+| LM2596 | Módulo de 43 × 21 mm, pads a 39,6 × 17,3 mm. El 3D solo muestra su contorno |
+| CWT y batería | Borneras de 5,08 mm |
 
 Huellas y modelos 3D basados en la biblioteca oficial 嘉立创EDA/EasyEDA ([lceda.cn](https://lceda.cn/), [easyeda.com](https://easyeda.com)) y en modelos aportados por sus usuarios.
