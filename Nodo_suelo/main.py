@@ -1,4 +1,4 @@
-# main.py - Despierta, mide el suelo, guarda en la SD y vuelve a dormir.
+# main.py - Despierta, prende el rele, mide, guarda, apaga el rele y duerme.
 # Nunca enciende el Wi-Fi.
 
 import machine
@@ -9,7 +9,6 @@ import json
 import config
 import sdcard
 from ds1307 import DS1307        # el DS3231 usa los mismos registros de hora
-from hd38 import HD38
 from cwt_soil import CWT_Soil, CAMPOS
 
 rele = Pin(config.PIN_CWT_POWER, Pin.OUT, value=1 - config.RELE_ON, hold=False)
@@ -51,28 +50,15 @@ def mediana(valores):
 def medir(wdt):
     sensor = CWT_Soil(config.UART_RS485_TX, config.UART_RS485_RX, config.RS485_DE_RE)
     lecturas = []
-    rele.value(config.RELE_ON)
-    try:
-        for _ in range(config.CALENTAMIENTO_S):
-            time.sleep(1)
-            wdt.feed()
-        for i in range(config.LECTURAS):
-            if i:
-                time.sleep(config.PAUSA_LECTURAS_S)
-            lecturas.append(sensor.read_all())
-            wdt.feed()
-    finally:
-        rele.value(1 - config.RELE_ON)
+    for _ in range(config.CALENTAMIENTO_S):
+        time.sleep(1)
+        wdt.feed()
+    for i in range(config.LECTURAS):
+        if i:
+            time.sleep(config.PAUSA_LECTURAS_S)
+        lecturas.append(sensor.read_all())
+        wdt.feed()
     return {n: mediana([l[n] for l in lecturas]) for n, _ in CAMPOS}
-
-
-def leer_hd38():
-    try:
-        hd = HD38(config.HD38_ADC_PIN)
-        return mediana([hd.read_percent() for _ in range(5)])
-    except Exception as e:
-        print("HD-38 sin lectura:", e)
-        return None
 
 
 def guardar(linea, sd_ok):
@@ -125,16 +111,17 @@ def ciclo():
         hora = leer_hora()
         t_hora = time.ticks_ms()
         sd_ok = montar_sd()
+        rele.value(config.RELE_ON)
         datos = medir(wdt)
         registro = {
             "id": config.NODE_ID,
             "timestamp": "{:04d}-{:02d}-{:02d}T{:02d}:{:02d}:{:02d}".format(*hora) if hora else None,
             "soil_cwt": datos,
-            "soil_hd38": {"humidity": leer_hd38()},
         }
         linea = json.dumps(registro)
         print(linea)
         guardado = guardar(linea, sd_ok)
+        rele.value(1 - config.RELE_ON)
         inicio = t_hora
         if encendido:
             if hora and guardado and None not in datos.values():

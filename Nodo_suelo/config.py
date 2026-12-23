@@ -1,4 +1,4 @@
-# config.py - Nodo de suelo: CWT + HD-38 + SD + reloj, sin Wi-Fi
+# config.py - Nodo de suelo: CWT + SD + reloj, sin Wi-Fi
 
 NODE_ID = "36"
 PATH_DATOS = "/sd/suelo_36.json"          # una linea JSON por medicion
@@ -14,7 +14,6 @@ SD_CS = 5
 SPI_SCK = 18
 SPI_MOSI = 23
 SPI_MISO = 19
-HD38_ADC_PIN = 36
 PIN_CWT_POWER = 33      # rele del sensor
 
 # Nivel que enciende el CWT. El modulo de rele es activo en BAJO, como en el
