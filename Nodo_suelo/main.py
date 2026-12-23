@@ -9,29 +9,21 @@ import json
 import config
 import sdcard
 from ds1307 import DS1307        # el DS3231 usa los mismos registros de hora
+from hd38 import HD38
 from cwt_soil import CWT_Soil, CAMPOS
 
-rele = Pin(config.PIN_CWT_POWER, Pin.OUT, value=1 - config.RELE_ON)
-perif = Pin(config.PIN_PERIF, Pin.OUT, value=1 - config.PERIF_ON)
-led = Pin(config.LED_PIN, Pin.OUT, value=0)
-
-
-def parpadear(veces, ms):
-    for _ in range(veces):
-        led.value(1)
-        time.sleep_ms(ms)
-        led.value(0)
-        time.sleep_ms(ms)
+rele = Pin(config.PIN_CWT_POWER, Pin.OUT, value=1 - config.RELE_ON, hold=False)
 
 
 def leer_hora():
     """(año, mes, dia, h, m, s) del reloj, o None si no responde o perdio la hora."""
     try:
         i2c = I2C(0, scl=Pin(config.I2C_SCL), sda=Pin(config.I2C_SDA))
-        if i2c.readfrom_mem(0x68, 0x0F, 1)[0] & 0x80:
+        parado = i2c.readfrom_mem(0x68, 0x00, 1)[0] & 0x80    # DS1307 sin hora
+        y, mes, d, _, h, mi, s, _ = DS1307(i2c).datetime()
+        if parado or y < 2026:
             print("El reloj perdio la hora: ejecutar poner_hora.py")
             return None
-        y, mes, d, _, h, mi, s, _ = DS1307(i2c).datetime()
         return y, mes, d, h, mi, s
     except Exception as e:
         print("Reloj sin respuesta:", e)
@@ -72,6 +64,15 @@ def medir(wdt):
     finally:
         rele.value(1 - config.RELE_ON)
     return {n: mediana([l[n] for l in lecturas]) for n, _ in CAMPOS}
+
+
+def leer_hd38():
+    try:
+        hd = HD38(config.HD38_ADC_PIN)
+        return mediana([hd.read_percent() for _ in range(5)])
+    except Exception as e:
+        print("HD-38 sin lectura:", e)
+        return None
 
 
 def guardar(linea, sd_ok):
@@ -120,7 +121,6 @@ def ciclo():
         time.sleep(3)
     wdt = WDT(timeout=60000)
     try:
-        perif.value(config.PERIF_ON)
         time.sleep_ms(500)           # el DS3231 tarda hasta 300 ms en responder
         hora = leer_hora()
         t_hora = time.ticks_ms()
@@ -130,6 +130,7 @@ def ciclo():
             "id": config.NODE_ID,
             "timestamp": "{:04d}-{:02d}-{:02d}T{:02d}:{:02d}:{:02d}".format(*hora) if hora else None,
             "soil_cwt": datos,
+            "soil_hd38": {"humidity": leer_hd38()},
         }
         linea = json.dumps(registro)
         print(linea)
@@ -137,9 +138,9 @@ def ciclo():
         inicio = t_hora
         if encendido:
             if hora and guardado and None not in datos.values():
-                parpadear(3, 500)    # todo bien
+                print("TODO BIEN: sensor, SD y reloj")
             else:
-                parpadear(40, 100)   # revisar antes de dejarlo
+                print("REVISAR antes de dejarlo: sensor, SD o reloj")
     except Exception as e:
         print("Error en el ciclo:", e)
     finally:
@@ -148,13 +149,8 @@ def ciclo():
             os.umount("/sd")
         except Exception:
             pass
-        # Sin alimentacion en los modulos, no dejar pines empujando corriente
-        for p in (config.SD_CS, config.SPI_SCK, config.SPI_MOSI, config.SPI_MISO,
-                  config.UART_RS485_TX, config.UART_RS485_RX, config.RS485_DE_RE,
-                  config.I2C_SCL, config.I2C_SDA):
-            Pin(p, Pin.IN, None)
-        perif.value(1 - config.PERIF_ON)
-        led.value(0)
+        # Mantener el rele apagado mientras duerme
+        Pin(config.PIN_CWT_POWER, Pin.OUT, value=1 - config.RELE_ON, hold=True)
     transcurrido = time.ticks_diff(time.ticks_ms(), inicio) // 1000
     dormir = segundos_a_dormir(hora, transcurrido)
     print("Dormir", dormir, "s")

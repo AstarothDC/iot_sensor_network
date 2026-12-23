@@ -104,8 +104,8 @@
      "O~625~-560~gge213~M 621 -564 L 629 -556 M 629 -564 L 621 -556~#33cc33~0",
      "O~400~-550~gge214~M 396 -554 L 404 -546 M 404 -554 L 396 -546~#33cc33~0",
      "O~250~-470~gge215~M 246 -474 L 254 -466 M 254 -474 L 246 -466~#33cc33~0",
-     "T~L~225~-240~0~#333333~Arial~7pt~normal~normal~~comment~Nodo de suelo. Pines segun Master_nodo_hijo/config.py, sin BME280.~1~start~gge216~0",
-     "T~L~225~-227~0~#333333~Arial~7pt~normal~normal~~comment~36 HD-38   22/21 reloj   17 DI   16 RO   4 DE+RE   5/18/23/19 microSD   33 rele~1~start~gge217~0",
+     "T~L~225~-240~0~#333333~Arial~7pt~normal~normal~~comment~Nodo de suelo con los pines de la configuracion, sin BME280.~1~start~gge216~0",
+     "T~L~225~-227~0~#333333~Arial~7pt~normal~normal~~comment~GPIO36 HD-38, GPIO21 y 22 reloj, GPIO17, 16 y 4 RS485, GPIO5, 18, 23 y 19 microSD, GPIO33 rele~1~start~gge217~0",
      "T~L~225~-214~0~#333333~Arial~7pt~normal~normal~~comment~GPIO33 en BAJO enciende el CWT. GPIO32 y GPIO25 quedan libres.~1~start~gge218~0"
     ],
     "BBox": {
